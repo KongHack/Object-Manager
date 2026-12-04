@@ -278,7 +278,7 @@ class ObjectManager
      * @param mixed  $primaryId
      * @return void
      */
-    public function clearObject(string $class, $primaryId): void
+    public function clearObject(string $class, mixed $primaryId): void
     {
         unset($this->objects[$class][$primaryId]);
     }
@@ -317,8 +317,10 @@ class ObjectManager
     public function garbageCollect(string $class, int $count): void
     {
         if (array_key_exists($class, $this->objects)) {
+            $count = max(0, $count);
             while (count($this->objects[$class]) > $count) {
-                array_shift($this->objects[$class]);
+                $oldestId = array_key_first($this->objects[$class]);
+                unset($this->objects[$class][$oldestId]);
             }
         }
     }
@@ -326,7 +328,7 @@ class ObjectManager
     /**
      * @return void
      */
-    public function garbageCollectAll()
+    public function garbageCollectAll(): void
     {
         $this->objects = [];
     }
@@ -362,7 +364,7 @@ class ObjectManager
         }
 
         foreach ($this->namespaces as $namespace) {
-            if (substr($namespace, -1) !== '\\') {
+            if (!str_ends_with($namespace, '\\')) {
                 $namespace .= '\\';
             }
 
@@ -394,7 +396,7 @@ class ObjectManager
         }
 
         foreach ($this->namespaces as $namespace) {
-            if (substr($namespace, -1) !== '\\') {
+            if (!str_ends_with($namespace, '\\')) {
                 $namespace .= '\\';
             }
 
